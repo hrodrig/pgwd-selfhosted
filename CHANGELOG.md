@@ -7,14 +7,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.19] - 2026-12-20
+
 ### Changed
 
+- **Repository `VERSION` 0.1.19** — README **Version** badge aligned.
 - **pgwd image pin:** Compose **`PGWD_VERSION`**, Helm **`image.tag`** / **`appVersion`**, Ansible defaults, and README examples use **`v1.3.0`** ([pgwd v1.3.0](https://github.com/hrodrig/pgwd/releases/tag/v1.3.0) on GHCR; Go **1.27.5**).
 - **Helm chart `pgwd` `0.1.20`:** default listen **`:8080`** now supplies **`PGWD_HTTP_METRICS_TOKEN`** (**`secrets.metricsToken`** or a generated Secret **`<fullname>-metrics`**). Required because pgwd **1.3** refuses anonymous **`/metrics`** on a non-loopback bind. **`/healthz`** stays open for probes. Config-file mode: set **`http.metrics_token`** in **`config.extra`**. See [UPGRADE-1.2-to-1.3.md](https://github.com/hrodrig/pgwd/blob/main/docs/UPGRADE-1.2-to-1.3.md).
 
 ### Security
 
-- **CVE-2026-98432 / MPTCP:** operator notes for Linux kernel patching, Go 1.24+ listen default, and pgwd **v1.2.1+** listener mitigation. See README [Linux kernel and MPTCP](README.md#linux-kernel-and-mptcp-cve-2026-98432) and [#6](https://github.com/hrodrig/pgwd-selfhosted/issues/6). Helm chart **`version:`** **0.1.19** (docs/values comments; **`appVersion`** stays **`v1.2.2`**).
+- **CVE-2026-98432 / MPTCP:** operator notes for Linux kernel patching, Go 1.24+ listen default, and pgwd **v1.2.1+** listener mitigation. See README [Linux kernel and MPTCP](README.md#linux-kernel-and-mptcp-cve-2026-98432) and [#6](https://github.com/hrodrig/pgwd-selfhosted/issues/6). Helm chart **`version:`** **0.1.19** (docs/values comments; **`appVersion`** was **`v1.2.2`** at that chart bump).
 
 ## [0.1.18] - 2026-11-25
 
@@ -198,7 +201,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 The **0.1.0** Compose bullet above described **Traefik**, a bundled observability stack, and **Prometheus** scrape examples. Those paths were **removed** later on **`develop`**. The current tree is **minimal Compose** only (no bundled observability stack); **pgwd 0.6+** can expose **`/metrics`** for your own Prometheus — see [`run/docker-compose/README.md`](run/docker-compose/README.md) and the root README.
 
-[Unreleased]: https://github.com/hrodrig/pgwd-selfhosted/compare/v0.1.18...HEAD
+[Unreleased]: https://github.com/hrodrig/pgwd-selfhosted/compare/v0.1.19...HEAD
+[0.1.19]: https://github.com/hrodrig/pgwd-selfhosted/compare/v0.1.18...v0.1.19
 [0.1.18]: https://github.com/hrodrig/pgwd-selfhosted/compare/v0.1.17...v0.1.18
 [0.1.17]: https://github.com/hrodrig/pgwd-selfhosted/compare/v0.1.16...v0.1.17
 [0.1.16]: https://github.com/hrodrig/pgwd-selfhosted/compare/v0.1.15...v0.1.16

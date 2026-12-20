@@ -7,6 +7,11 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **pgwd image pin:** Compose **`PGWD_VERSION`**, Helm **`image.tag`** / **`appVersion`**, Ansible defaults, and README examples use **`v1.3.0`** ([pgwd v1.3.0](https://github.com/hrodrig/pgwd/releases/tag/v1.3.0) on GHCR; Go **1.27.5**).
+- **Helm chart `pgwd` `0.1.20`:** default listen **`:8080`** now supplies **`PGWD_HTTP_METRICS_TOKEN`** (**`secrets.metricsToken`** or a generated Secret **`<fullname>-metrics`**). Required because pgwd **1.3** refuses anonymous **`/metrics`** on a non-loopback bind. **`/healthz`** stays open for probes. Config-file mode: set **`http.metrics_token`** in **`config.extra`**. See [UPGRADE-1.2-to-1.3.md](https://github.com/hrodrig/pgwd/blob/main/docs/UPGRADE-1.2-to-1.3.md).
+
 ### Security
 
 - **CVE-2026-98432 / MPTCP:** operator notes for Linux kernel patching, Go 1.24+ listen default, and pgwd **v1.2.1+** listener mitigation. See README [Linux kernel and MPTCP](README.md#linux-kernel-and-mptcp-cve-2026-98432) and [#6](https://github.com/hrodrig/pgwd-selfhosted/issues/6). Helm chart **`version:`** **0.1.19** (docs/values comments; **`appVersion`** stays **`v1.2.2`**).

@@ -7,3 +7,12 @@ pgwd has been installed.
 2. View logs (confirm Postgres connectivity — look for lines with total= / active= / max_connections=):
 
   kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/name=pgwd -f
+
+{{- if include "pgwd.createMetricsSecret" . }}
+
+3. /metrics requires a Bearer token (pgwd 1.3+; listen is not loopback). /healthz stays open for probes.
+
+  kubectl get secret -n {{ .Release.Namespace }} {{ include "pgwd.metricsSecretName" . }} -o jsonpath='{.data.token}' | base64 -d; echo
+
+  Point Prometheus (or your scraper) at Authorization: Bearer <token>. See chart README.
+{{- end }}

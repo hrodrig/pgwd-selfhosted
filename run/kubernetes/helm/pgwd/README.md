@@ -6,6 +6,8 @@ This chart installs **[pgwd](https://github.com/hrodrig/pgwd)** (Postgres Watch 
 
 By default the chart creates a **ClusterIP Service** (`service.enabled`, `http.enabled`) on port **8080** and **HTTP probes** on **`/api/pgwd/v1/healthz`**. Set **`service.annotations`** for Prometheus scrape hints (or use a **ServiceMonitor** from your stack). Optional **`persistence.enabled`** provisions a **PVC** (ReadWriteOnce) for SQLite at **`persistence.mountPath`** — keep **`replicaCount: 1`**. With **`config.enabled: true`**, define matching **`http:`** and **`sqlite.path`** in **`config.extra`** (the chart does not inject **`PGWD_HTTP_*`** / **`PGWD_SQLITE_PATH`** in that mode).
 
+**pgwd 1.3+ `/metrics`:** anonymous scrape is allowed only on loopback. Default **`http.listen: ":8080"`** therefore requires a Bearer token or startup fails. In **env mode** the chart sets **`PGWD_HTTP_METRICS_TOKEN`** from **`secrets.metricsToken`**, or creates Secret **`<fullname>-metrics`** with a generated token (kept on upgrade). **`/healthz`** stays open. In **config mode**, put **`http.metrics_token`** in **`config.extra`** (see **`values-config-mode.yaml`**). Configure the scraper with **`Authorization: Bearer <token>`** (query `?token=` is not accepted).
+
 **Linux / CVE-2026-98432:** default **`http.listen: ":8080"`** opens a TCP listener on the pod network. Patch the **node kernel**. **pgwd v1.2.1+** disables MPTCP on that listener; **`GODEBUG=multipathtcp=0`** is unnecessary for those tags. Loopback listen is optional when probes allow it and does **not** replace the kernel patch. See the root README [Linux kernel and MPTCP](../../../../README.md#linux-kernel-and-mptcp-cve-2026-98432).
 
 **pgwd 0.8+ image:** **`distroless/static-debian13:nonroot`** on GHCR (no shell). Entrypoint **`/home/pgwd/pgwd`** unchanged. Default **`podSecurityContext.runAsUser`** / **`fsGroup`** **65532** match the image **`nonroot`** user. Pin an older tag (e.g. **`v0.7.0`**, Alpine) only if you override security context to match that image.
@@ -40,11 +42,13 @@ helm show values ./run/kubernetes/helm/pgwd > my-values.yaml
 helm show values pgwd/pgwd --version <chart-version> > my-values.yaml
 ```
 
-This repo (**[pgwd-selfhosted](https://github.com/hrodrig/pgwd-selfhosted)**) is the **source of truth** for the chart; a **packaged Helm repo** on GitHub Pages is **planned** (not required to install today). The **container image** is **`ghcr.io/hrodrig/pgwd`** from [pgwd releases](https://github.com/hrodrig/pgwd/releases). **Registry tags use the same form as Git tags** (e.g. **`v1.2.2`**); a tag like **`0.6.0`** (no `v`) will **not** resolve on GHCR. Set **`image.tag`** in values to the published tag you want.
+This repo (**[pgwd-selfhosted](https://github.com/hrodrig/pgwd-selfhosted)**) is the **source of truth** for the chart; a **packaged Helm repo** on GitHub Pages is **planned** (not required to install today). The **container image** is **`ghcr.io/hrodrig/pgwd`** from [pgwd releases](https://github.com/hrodrig/pgwd/releases). **Registry tags use the same form as Git tags** (e.g. **`v1.3.0`**); a tag like **`0.6.0`** (no `v`) will **not** resolve on GHCR. Set **`image.tag`** in values to the published tag you want.
 
 ### Secrets
 
 Before **`helm upgrade --install`**, decide how you store credentials: the chart can create a Kubernetes **Secret** from **`secrets.dbUrl`** (Postgres URL) and optional **`secrets.slackWebhook`** / **`secrets.lokiUrl`**. Alternatively set **`secrets.existingSecret`** to a Secret you manage (e.g. Sealed Secrets, External Secrets). For **production**, prefer **`--set-file`**, a private values file, or your secret manager — avoid pasting credentials on a shared shell history.
+
+**Metrics token (env mode, pgwd 1.3+):** set **`secrets.metricsToken`** to a long random value, or leave it empty and read the generated Secret after install (`NOTES.txt`). To supply your own Secret key instead, set **`env.PGWD_HTTP_METRICS_TOKEN`** as a **`secretKeyRef`**.
 
 **`secrets.existingSecret`:** when this name is set, the Deployment still mounts **`PGWD_NOTIFICATIONS_*`** from the same Secret whenever the chart would inject notifier env vars. The Secret should include keys **`url`**, **`slack-webhook`**, and **`loki-url`** (Kubernetes does not create optional keys — use empty **`stringData`** values for notifiers you do not use, or the pod may stay **`CreateContainerConfigError`**).
 
@@ -80,7 +84,7 @@ exec /home/pgwd/pgwd
 "
 ```
 
-Example **Slack** message (**pgwd** `v1.2.2`, test notification / delivery check):
+Example **Slack** message (**pgwd** `v1.3.0`, test notification / delivery check):
 
 ![Slack incoming webhook: pgwd force-notification test](../../../../assets/pgwd-slack-force-notification.png)
 
@@ -167,6 +171,9 @@ config:
         webhook: "https://hooks.slack.com/..."
       loki:
         url: "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+    http:
+      listen: ":8080"
+      metrics_token: "YOUR_LONG_RANDOM_TOKEN"
 
 secrets:
   create: false  # URLs and webhooks are in config
@@ -182,18 +189,19 @@ This table lists the main knobs; the full key set (**`resources.limits`**, **`af
 |-----------|-------------|---------|
 | `replicaCount` | Number of replicas | `1` |
 | `image.repository` | Image repository | `ghcr.io/hrodrig/pgwd` |
-| `image.tag` | Image tag (must match ghcr, e.g. `v1.2.2`) | `v1.2.2` |
+| `image.tag` | Image tag (must match ghcr, e.g. `v1.3.0`) | `v1.3.0` |
 | `podSecurityContext.runAsUser` / `fsGroup` | Must match image user (**65532** for pgwd **0.8+** distroless) | `65532` |
 | `secrets.create` | Create Secret from values | `true` |
 | `secrets.dbUrl` | Postgres connection URL | `""` |
 | `secrets.slackWebhook` | Slack webhook URL | `""` |
 | `secrets.lokiUrl` | Loki push URL | `""` |
 | `secrets.existingSecret` | Use existing Secret name | `""` |
+| `secrets.metricsToken` | `/metrics` Bearer token (env mode). Empty + non-loopback listen → generated Secret | `""` |
 | `config.enabled` | Use config file instead of env | `false` |
 | `config.extra` | Full pgwd YAML config | See values.yaml |
 | `env.PGWD_LOG_LEVEL` | Log level: `info` or `debug` (debug = verbose dry-run stats) | `info` |
 | `http.enabled` | Expose HTTP server; set `PGWD_HTTP_LISTEN` when `config.enabled=false` | `true` |
-| `http.listen` / `containerPort` | Listen address and container port (must align) | `":8080"` / `8080` |
+| `http.listen` / `containerPort` | Listen address and container port (must align). Non-loopback listen needs a metrics token in pgwd **1.3+** | `":8080"` / `8080` |
 | `http.basePath` / `healthPath` | With `metricsPath`, must match pgwd config and probes | defaults match upstream |
 | `http.probes` | Liveness/readiness HTTP GET on health path | enabled |
 | `service.enabled` | Create `Service` for probes and Prometheus scrape | `true` (with `http.enabled`) |

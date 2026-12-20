@@ -4,11 +4,13 @@
 
 **Shortcut:** [`run/scripts/compose-stack.sh`](../../scripts/compose-stack.sh) — e.g. **`./run/scripts/compose-stack.sh minimal up -d`** (same `--env-file` / `-f` as below).
 
-Single **pgwd** service using the **GHCR** image. Default **`PGWD_VERSION=v1.2.2`**: env-driven Postgres monitoring and optional Slack/Loki; use **`docker logs`** for output. Optional **SQLite**, **`PGWD_HTTP_LISTEN`**, and published **ports** — see **[`docker-compose.yml`](docker-compose.yml)** comments and **[`run/common/.env.example`](../../common/.env.example)**.
+Single **pgwd** service using the **GHCR** image. Default **`PGWD_VERSION=v1.3.0`**: env-driven Postgres monitoring and optional Slack/Loki; use **`docker logs`** for output. Optional **SQLite**, **`PGWD_HTTP_LISTEN`**, and published **ports** — see **[`docker-compose.yml`](docker-compose.yml)** comments and **[`run/common/.env.example`](../../common/.env.example)**.
 
 Use **`${PGWD_HOST_DATA}/.env`** so secrets and **`PGWD_DB_URL`** stay outside the git clone (recommended on servers). **`PGWD_HOST_DATA`** is **not** bind-mounted into the container for this layout.
 
 This **`docker-compose.yml`** does **not** map host **`ports:`** and does not ship an extra **Service** for pgwd — there is **no** inbound listener to expose in this layout; use **`docker logs`** and optional **Slack/Loki**. For **`docker run`** without Compose, see **[`run/docker/`](../../docker/README.md)**.
+
+If you enable **`PGWD_HTTP_LISTEN`**, the container opens a TCP listener. On Linux, patch the host kernel for **[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432)**; see [Linux kernel and MPTCP](../../../README.md#linux-kernel-and-mptcp-cve-2026-98432).
 
 ### Host prerequisites
 

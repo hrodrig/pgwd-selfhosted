@@ -5,7 +5,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/hrodrig/pgwd
-  tag: "v1.2.2"
+  tag: "v1.3.0"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -105,9 +105,19 @@ secrets:
   # Use existingSecret to reference an existing secret (keys: url, slack-webhook, loki-url)
   # When set, we use this instead of creating; no secret is created.
   existingSecret: ""
+  # Optional /metrics Bearer token (pgwd 1.3+). Empty + non-loopback http.listen → chart
+  # creates Secret <fullname>-metrics (reused on upgrade via lookup). Ignored when
+  # config.enabled=true (put http.metrics_token in config.extra) or when env already
+  # sets PGWD_HTTP_METRICS_TOKEN / basic auth.
+  metricsToken: ""
 
 # HTTP server (pgwd 0.6+): /healthz and Prometheus /metrics under base path. When config.enabled=true,
 # set the same listen/paths in config.extra (http: block) — this chart does not inject PGWD_HTTP_* env in that mode.
+# Linux CVE-2026-98432: patch the node kernel. pgwd v1.2.1+ disables MPTCP on this listener;
+# GODEBUG=multipathtcp=0 is not required for those images. ":8080" is not loopback.
+# pgwd 1.3+: anonymous /metrics on a non-loopback listen (default ":8080") is a startup error.
+# Env mode: chart injects PGWD_HTTP_METRICS_TOKEN from secrets.metricsToken or a generated Secret.
+# Config mode: set http.metrics_token (or basic) in config.extra. /healthz stays open for probes.
 http:
   enabled: true
   listen: ":8080"

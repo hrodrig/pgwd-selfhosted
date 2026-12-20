@@ -1,6 +1,6 @@
 # pgwd-selfhosted
 
-[![Version](https://img.shields.io/badge/version-0.1.18-blue)](https://github.com/hrodrig/pgwd-selfhosted/releases)
+[![Version](https://img.shields.io/badge/version-0.1.19-blue)](https://github.com/hrodrig/pgwd-selfhosted/releases)
 [![Release](https://img.shields.io/github/v/release/hrodrig/pgwd-selfhosted?label=release)](https://github.com/hrodrig/pgwd-selfhosted/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![App image on GHCR](https://img.shields.io/badge/image-ghcr.io%2Fhrodrig%2Fpgwd-2496ED?logo=github)](https://github.com/hrodrig/pgwd/pkgs/container/pgwd)
@@ -21,6 +21,7 @@ Deployment manifests for **[pgwd](https://github.com/hrodrig/pgwd)** — Compose
 - [Docker single container](#docker-single-container)
 - [Docker Compose minimal](#docker-compose-minimal)
 - [Kubernetes Helm](#kubernetes-helm)
+- [Linux kernel and MPTCP (CVE-2026-98432)](#linux-kernel-and-mptcp-cve-2026-98432)
 - [Persistent data and secrets](#persistent-data-and-secrets)
 - [Repository layout](#repository-layout)
 - [Versioning](#versioning)
@@ -41,7 +42,7 @@ Deployment manifests for **[pgwd](https://github.com/hrodrig/pgwd)** — Compose
 
 Shared env template for Compose: copy **[`run/common/.env.example`](run/common/.env.example)** to **`${PGWD_HOST_DATA}/.env`**, set **`PGWD_HOST_DATA`** inside that file, and pass **`--env-file "${PGWD_HOST_DATA}/.env"`** to Compose. **Which Compose file?** **[`run/docker-compose/README.md`](run/docker-compose/README.md)**. Optional: **[`run/scripts/compose-stack.sh`](run/scripts/compose-stack.sh)** (`--help`). Deeper walkthroughs: **[`run/README.md`](run/README.md)**.
 
-**Default image tag** in examples is **`v1.2.2`** ([pgwd releases](https://github.com/hrodrig/pgwd/releases)); set **`PGWD_VERSION`** to the tag you run. **pgwd 0.8+** uses a **distroless** container image on GHCR (entrypoint **`/home/pgwd/pgwd`** unchanged; no shell in the image). **Go 1.27.4**; upstream releases publish **Cosign** signatures and **Syft** SBOMs — see [pgwd supply chain verification](https://github.com/hrodrig/pgwd#supply-chain-verification). **pgwd 0.9+** removes **`DISCOVER_MY_PASSWORD`** (use Secret-backed DSN or **`kube.password_from_secret`** — [kubernetes-passwords.md](https://github.com/hrodrig/pgwd/blob/main/docs/kubernetes-passwords.md)); adds **config profiles**, optional **`--strict`**, opt-in **collector**, optional **`/metrics`** auth, and operator guides **[use-cases.md](https://github.com/hrodrig/pgwd/blob/main/docs/use-cases.md)** / **[kubernetes-passwords.md](https://github.com/hrodrig/pgwd/blob/main/docs/kubernetes-passwords.md)**. **pgwd 0.7+** adds **PagerDuty**, **Teams**, and **generic webhook** notifiers plus shared **HTTP retry**. **pgwd 0.6+** adds optional **SQLite** (history, hysteresis, resolution notifications), **HTTP** **`/healthz`** and Prometheus **`/metrics`**, **`databases:`** multi-DB YAML, and **CSV export** (CLI). The **minimal Compose** layout here stays env-only and does not mount SQLite or publish a port unless you extend it — see **[`run/common/.env.example`](run/common/.env.example)** and **[pgwd README](https://github.com/hrodrig/pgwd/blob/main/README.md)**. This repo does **not** ship a bundled Prometheus stack; scrape **`/metrics`** with your own monitoring.
+**Default image tag** in examples is **`v1.3.0`** ([pgwd releases](https://github.com/hrodrig/pgwd/releases)); set **`PGWD_VERSION`** to the tag you run. **pgwd 1.3+:** anonymous **`/metrics`** on a non-loopback listen (e.g. **`:8080`**) is a **startup error** — set **`http.metrics_token`** / **`PGWD_HTTP_METRICS_TOKEN`** or bind loopback ([UPGRADE-1.2-to-1.3.md](https://github.com/hrodrig/pgwd/blob/main/docs/UPGRADE-1.2-to-1.3.md)). The Helm chart injects a token in env mode. **pgwd 0.8+** uses a **distroless** container image on GHCR (entrypoint **`/home/pgwd/pgwd`** unchanged; no shell in the image). **Go 1.27.5**; upstream releases publish **Cosign** signatures and **Syft** SBOMs — see [pgwd supply chain verification](https://github.com/hrodrig/pgwd#supply-chain-verification). **pgwd 0.9+** removes **`DISCOVER_MY_PASSWORD`** (use Secret-backed DSN or **`kube.password_from_secret`** — [kubernetes-passwords.md](https://github.com/hrodrig/pgwd/blob/main/docs/kubernetes-passwords.md)); adds **config profiles**, optional **`--strict`**, opt-in **collector**, optional **`/metrics`** auth, and operator guides **[use-cases.md](https://github.com/hrodrig/pgwd/blob/main/docs/use-cases.md)** / **[kubernetes-passwords.md](https://github.com/hrodrig/pgwd/blob/main/docs/kubernetes-passwords.md)**. **pgwd 0.7+** adds **PagerDuty**, **Teams**, and **generic webhook** notifiers plus shared **HTTP retry**. **pgwd 0.6+** adds optional **SQLite** (history, hysteresis, resolution notifications), **HTTP** **`/healthz`** and Prometheus **`/metrics`**, **`databases:`** multi-DB YAML, and **CSV export** (CLI). The **minimal Compose** layout here stays env-only and does not mount SQLite or publish a port unless you extend it — see **[`run/common/.env.example`](run/common/.env.example)** and **[pgwd README](https://github.com/hrodrig/pgwd/blob/main/README.md)**. This repo does **not** ship a bundled Prometheus stack; scrape **`/metrics`** with your own monitoring.
 
 **[↑ Contents](#table-of-contents)**
 
@@ -87,7 +88,7 @@ docker run -d \
   --name pgwd \
   -e PGWD_DB_URL='postgres://user:pass@host:5432/dbname?sslmode=disable' \
   -e PGWD_INTERVAL=60 \
-  ghcr.io/hrodrig/pgwd:v1.2.2
+  ghcr.io/hrodrig/pgwd:v1.3.0
 ```
 
 Use an image tag that exists on GHCR ([releases](https://github.com/hrodrig/pgwd/releases)); match **`PGWD_VERSION`** in [`run/common/.env.example`](run/common/.env.example). See **[`run/docker/README.md`](run/docker/README.md)** for optional notifiers, **`PGWD_DRY_RUN`**, and **[one-shot / `--rm`](run/docker/README.md#one-shot-container-no-daemon)**. **[Compose index](run/docker-compose/README.md)** when you need the minimal Compose layout.
@@ -229,11 +230,33 @@ run/
 
 ---
 
+## Linux kernel and MPTCP (CVE-2026-98432)
+
+**[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432)** is a Linux kernel IPv4 TCP use-after-free. A public proof of concept used a **Multipath TCP (MPTCP)** listener. **Go 1.24+** enables MPTCP on listen sockets by default (`multipathtcp=2`; see [GODEBUG](https://go.dev/doc/godebug#go-124) and the [Go Security Team note](https://groups.google.com/g/golang-announce/c/PCoQcdxoScw)). Discussion: [golang/go#82717](https://go.dev/issue/82717).
+
+**Primary fix:** patch the Linux kernel on every host or Kubernetes node that runs pgwd with an HTTP listener (`http.listen` / **`PGWD_HTTP_LISTEN`**). Application and env mitigations are incomplete: **one forgotten MPTCP listener on the same host** is enough for the public PoC path.
+
+**pgwd v1.2.1+** already disables Multipath TCP on its metrics listener (`godebug multipathtcp=0` and `ListenConfig.SetMultipathTCP(false)`). Setting **`GODEBUG=multipathtcp=0`** in Compose, Helm, or systemd is **not required** for those images; the process ignores an attempt to turn MPTCP back on for that listener. Images **older than v1.2.1** should set **`GODEBUG=multipathtcp=0`** and restart until you upgrade.
+
+**Listen address:** prefer **`127.0.0.1:8080`** when scrapers and probes can use loopback. Loopback does **not** disable MPTCP and does **not** replace a kernel patch. Helm defaults **`http.listen: ":8080"`** (pod network), so node kernels still need the patch.
+
+**This repo’s layouts:**
+
+- **Minimal Compose** does not publish a host port unless you extend it. Enabling **`PGWD_HTTP_LISTEN`** still opens a listener **inside** the container/network namespace.
+- **Helm** exposes HTTP on **8080** by default for probes and optional scrapes.
+- **Standalone / systemd:** patch the host kernel; keep the unit on **pgwd v1.2.1+**.
+
+Operator tracking: [#6](https://github.com/hrodrig/pgwd-selfhosted/issues/6). Upstream app mitigation: [pgwd #28](https://github.com/hrodrig/pgwd/issues/28).
+
+**[↑ Contents](#table-of-contents)**
+
+---
+
 ## Versioning
 
 - **[`VERSION`](VERSION)** — semver of **this repository** (Compose, docs, `run/`, etc.). When you change it, align the **Version** badge in this README and (if you keep a release entry) **CHANGELOG.md**; on **`main`**, tag with **`v<semver>`** (e.g. `v0.2.0`). This number is **not** tied to the Helm chart on every bump.
 - **Helm chart (`run/kubernetes/helm/pgwd/Chart.yaml` → `version:`)** — semver of the **chart package** published to [GitHub Pages](https://hrodrig.github.io/pgwd-selfhosted/index.yaml) / [Releases](https://github.com/hrodrig/pgwd-selfhosted/releases). Bump **`version:`** when the chart itself changes (templates, `values`, etc.). It may **lag** behind **`VERSION`** (e.g. repo `0.1.9`, chart `0.1.9` when both bump together). [chart-releaser](https://github.com/helm/chart-releaser) may skip publishing if **`run/kubernetes/helm/`** did not change — expected for docs-only repo releases.
-- **`Chart.yaml` → `appVersion`** — **pgwd** application / image line; align with [pgwd releases](https://github.com/hrodrig/pgwd/releases) when you bump the deployed image story (defaults in this repo track **v1.2.2**).
+- **`Chart.yaml` → `appVersion`** — **pgwd** application / image line; align with [pgwd releases](https://github.com/hrodrig/pgwd/releases) when you bump the deployed image story (defaults in this repo track **v1.3.0**).
 - **`PGWD_VERSION`** in **`${PGWD_HOST_DATA}/.env`** (or the env file you pass to Compose) — **container image** tag on GHCR ([pgwd releases](https://github.com/hrodrig/pgwd/releases)), not the same as **`VERSION`**.
 
 **[↑ Contents](#table-of-contents)**

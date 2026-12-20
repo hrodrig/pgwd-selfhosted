@@ -118,7 +118,8 @@
         "dbUrl": { "type": "string" },
         "slackWebhook": { "type": "string" },
         "lokiUrl": { "type": "string" },
-        "existingSecret": { "type": "string" }
+        "existingSecret": { "type": "string" },
+        "metricsToken": { "type": "string" }
       }
     },
     "http": {

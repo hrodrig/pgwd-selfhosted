@@ -11,7 +11,7 @@ Thank you for helping improve these deployment manifests.
 ## Checks before submitting
 
 - Paths under **`run/`** match the documented layout; **`docker compose … config`** succeeds when a minimal env file is provided (e.g. **`--env-file "${PGWD_HOST_DATA}/.env"`** with **`PGWD_HOST_DATA`** set, or a dev **`./.env`** at the repo root with defaults). Shortcut from the repo root (Helm + kubeconform + minimal Compose **`config`**): **`make release-check`** (requires **helm**, **kubeconform**, **docker**).
-- **Helm:** If your PR changes **`run/kubernetes/helm/`**, run **`make release-check`** or **[Helm chart validation (same as CI)](#helm-chart-validation-same-as-ci)** below. GitHub Actions runs [**.github/workflows/helm-lint.yml**](.github/workflows/helm-lint.yml) on those paths.
+- **Helm:** If your PR changes **`run/kubernetes/helm/`**, run **`make release-check`** or **[Helm chart validation (same as CI)](#helm-chart-validation-same-as-ci)** below. GitHub Actions runs [**.github/workflows/helm-lint.yml**](.github/workflows/helm-lint.yml) on every pull request; **`develop`** and **`main`** require the **`validate`** check.
 - **English** for README and comments.
 - If you bump **[`VERSION`](VERSION)**, keep the README **Version** badge and **CHANGELOG** aligned. Bump **`Chart.yaml` `version:`** only when **`run/kubernetes/helm/pgwd/`** changes and you intend to publish a **new chart package** — **`VERSION`** and chart **`version:`** do not need to match on every release (see **Versioning** in the root README).
 
@@ -64,10 +64,10 @@ With the current templates, **`kubeconform -summary`** should report **Valid** o
 
 | Scenario | Typical count | Notes |
 |----------|---------------|--------|
-| Default values | 1 | **`Deployment`** only (empty **`secrets.*`** → no chart **`Secret`**) |
-| **`config.enabled=true`** (**`secrets.create=false`**) | 2 | **`Deployment`** + **`ConfigMap`** |
-| **`secrets.dbUrl`** set (inline Secret) | 2 | Adds chart-managed **`Secret`** |
-| **`secrets.existingSecret`** set (**`secrets.create=false`**) | 1 | No chart-managed Secret; Deployment references the existing Secret name |
+| Default values | 3 | **`Deployment`** + **`Service`** + metrics **`Secret`** (`<fullname>-metrics`; pgwd 1.3+ non-loopback listen) |
+| **`config.enabled=true`** (**`secrets.create=false`**) | 3 | **`Deployment`** + **`Service`** + **`ConfigMap`** (metrics token lives in **`config.extra`**, not a chart Secret) |
+| **`secrets.dbUrl`** set (inline Secret) | 4 | Adds chart-managed DB/notifier **`Secret`** plus the metrics **`Secret`** |
+| **`secrets.existingSecret`** set (**`secrets.create=false`**) | 3 | Metrics **`Secret`** is still chart-managed in env mode; DB Secret is the existing name |
 
 If counts change after you edit templates, trust the workflow steps in **helm-lint.yml** and the rendered YAML, not this table.
 

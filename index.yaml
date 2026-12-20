@@ -2,6 +2,29 @@ apiVersion: v1
 entries:
   pgwd:
   - apiVersion: v2
+    appVersion: v1.3.0
+    created: "2026-12-20T11:52:44.44056803Z"
+    description: Postgres Watch Dog - monitor PostgreSQL connections; Slack/Loki;
+      optional SQLite history, HTTP /healthz and Prometheus /metrics
+    digest: 75e7274c0f4e8246c629fbdec333fb8fe7b3b82cbf6a9a356136731f2a79777b
+    home: https://github.com/hrodrig/pgwd
+    keywords:
+    - postgres
+    - monitoring
+    - slack
+    - loki
+    kubeVersion: '>=1.28.0'
+    maintainers:
+    - name: Hermes Rodriguez
+      url: https://github.com/hrodrig/pgwd
+    name: pgwd
+    sources:
+    - https://github.com/hrodrig/pgwd
+    type: application
+    urls:
+    - https://github.com/hrodrig/pgwd-selfhosted/releases/download/pgwd-0.1.20/pgwd-0.1.20.tgz
+    version: 0.1.20
+  - apiVersion: v2
     appVersion: v1.2.2
     created: "2026-11-25T16:50:27.802468588Z"
     description: Postgres Watch Dog - monitor PostgreSQL connections; Slack/Loki;
@@ -277,4 +300,4 @@ entries:
     urls:
     - https://github.com/hrodrig/pgwd-selfhosted/releases/download/pgwd-0.1.5/pgwd-0.1.5.tgz
     version: 0.1.5
-generated: "2026-11-25T16:50:27.802513672Z"
+generated: "2026-12-20T11:52:44.44063476Z"

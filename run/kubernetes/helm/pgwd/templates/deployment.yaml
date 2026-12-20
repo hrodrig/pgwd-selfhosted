@@ -76,6 +76,13 @@ spec:
             - name: PGWD_HTTP_LISTEN
               value: {{ .Values.http.listen | quote }}
             {{- end }}
+            {{- if include "pgwd.createMetricsSecret" . }}
+            - name: PGWD_HTTP_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "pgwd.metricsSecretName" . }}
+                  key: token
+            {{- end }}
             {{- if and .Values.persistence.enabled (not .Values.config.enabled) }}
             - name: PGWD_SQLITE_PATH
               value: {{ printf "%s/%s" .Values.persistence.mountPath .Values.persistence.sqliteFile | quote }}

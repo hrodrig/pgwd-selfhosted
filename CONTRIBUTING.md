@@ -64,10 +64,10 @@ With the current templates, **`kubeconform -summary`** should report **Valid** o
 
 | Scenario | Typical count | Notes |
 |----------|---------------|--------|
-| Default values | 1 | **`Deployment`** only (empty **`secrets.*`** → no chart **`Secret`**) |
-| **`config.enabled=true`** (**`secrets.create=false`**) | 2 | **`Deployment`** + **`ConfigMap`** |
-| **`secrets.dbUrl`** set (inline Secret) | 2 | Adds chart-managed **`Secret`** |
-| **`secrets.existingSecret`** set (**`secrets.create=false`**) | 1 | No chart-managed Secret; Deployment references the existing Secret name |
+| Default values | 3 | **`Deployment`** + **`Service`** + metrics **`Secret`** (`<fullname>-metrics`; pgwd 1.3+ non-loopback listen) |
+| **`config.enabled=true`** (**`secrets.create=false`**) | 3 | **`Deployment`** + **`Service`** + **`ConfigMap`** (metrics token lives in **`config.extra`**, not a chart Secret) |
+| **`secrets.dbUrl`** set (inline Secret) | 4 | Adds chart-managed DB/notifier **`Secret`** plus the metrics **`Secret`** |
+| **`secrets.existingSecret`** set (**`secrets.create=false`**) | 3 | Metrics **`Secret`** is still chart-managed in env mode; DB Secret is the existing name |
 
 If counts change after you edit templates, trust the workflow steps in **helm-lint.yml** and the rendered YAML, not this table.
 

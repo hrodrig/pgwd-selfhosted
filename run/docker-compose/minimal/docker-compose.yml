@@ -8,7 +8,7 @@ x-logging: &default-logging
 services:
   pgwd:
     # Full ref overrides PGWD_VERSION+GHCR (private registry, dev tags): set PGWD_IMAGE in .env.
-    image: ${PGWD_IMAGE:-ghcr.io/hrodrig/pgwd:${PGWD_VERSION:-v1.2.2}}
+    image: ${PGWD_IMAGE:-ghcr.io/hrodrig/pgwd:${PGWD_VERSION:-v1.3.0}}
     container_name: pgwd
     restart: unless-stopped
     environment:
@@ -23,6 +23,8 @@ services:
       # Optional (pgwd 0.6+): uncomment in .env — SQLite history / hysteresis / resolution; HTTP /healthz + Prometheus /metrics
       # - PGWD_SQLITE_PATH=${PGWD_SQLITE_PATH:-}
       # - PGWD_HTTP_LISTEN=${PGWD_HTTP_LISTEN:-}
+      # pgwd 1.3+: if listen is not loopback, also set PGWD_HTTP_METRICS_TOKEN (anonymous /metrics is a startup error).
+      # - PGWD_HTTP_METRICS_TOKEN=${PGWD_HTTP_METRICS_TOKEN:-}
     # Optional: publish metrics/probes — set PGWD_HOST_PORT in .env (e.g. 8080) and PGWD_HTTP_LISTEN=:8080
     # ports:
     #   - "${PGWD_HOST_PORT:-8080}:8080"

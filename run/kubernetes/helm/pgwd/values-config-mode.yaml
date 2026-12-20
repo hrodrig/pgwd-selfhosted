@@ -22,6 +22,8 @@ config:
       base_path: "/api/pgwd/v1"
       healthz_path: "/healthz"
       metrics_path: "/metrics"
+      # pgwd 1.3+: required when listen is not loopback. Replace with a long random value.
+      metrics_token: "CHANGE_ME_METRICS_TOKEN"
     # When using Helm persistence.enabled, set sqlite.path to the writable file under the mount
     # (defaults: mountPath /var/lib/pgwd, sqliteFile metrics.db → /var/lib/pgwd/metrics.db):
     # sqlite:

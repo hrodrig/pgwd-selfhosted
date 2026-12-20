@@ -21,6 +21,7 @@ Deployment manifests for **[pgwd](https://github.com/hrodrig/pgwd)** — Compose
 - [Docker single container](#docker-single-container)
 - [Docker Compose minimal](#docker-compose-minimal)
 - [Kubernetes Helm](#kubernetes-helm)
+- [Linux kernel and MPTCP (CVE-2026-98432)](#linux-kernel-and-mptcp-cve-2026-98432)
 - [Persistent data and secrets](#persistent-data-and-secrets)
 - [Repository layout](#repository-layout)
 - [Versioning](#versioning)
@@ -224,6 +225,28 @@ run/
     ├── helm/pgwd/           # Helm chart named "pgwd" (app); not the repo name
     └── manifests/
 ```
+
+**[↑ Contents](#table-of-contents)**
+
+---
+
+## Linux kernel and MPTCP (CVE-2026-98432)
+
+**[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432)** is a Linux kernel IPv4 TCP use-after-free. A public proof of concept used a **Multipath TCP (MPTCP)** listener. **Go 1.24+** enables MPTCP on listen sockets by default (`multipathtcp=2`; see [GODEBUG](https://go.dev/doc/godebug#go-124) and the [Go Security Team note](https://groups.google.com/g/golang-announce/c/PCoQcdxoScw)). Discussion: [golang/go#82717](https://go.dev/issue/82717).
+
+**Primary fix:** patch the Linux kernel on every host or Kubernetes node that runs pgwd with an HTTP listener (`http.listen` / **`PGWD_HTTP_LISTEN`**). Application and env mitigations are incomplete: **one forgotten MPTCP listener on the same host** is enough for the public PoC path.
+
+**pgwd v1.2.1+** already disables Multipath TCP on its metrics listener (`godebug multipathtcp=0` and `ListenConfig.SetMultipathTCP(false)`). Setting **`GODEBUG=multipathtcp=0`** in Compose, Helm, or systemd is **not required** for those images; the process ignores an attempt to turn MPTCP back on for that listener. Images **older than v1.2.1** should set **`GODEBUG=multipathtcp=0`** and restart until you upgrade.
+
+**Listen address:** prefer **`127.0.0.1:8080`** when scrapers and probes can use loopback. Loopback does **not** disable MPTCP and does **not** replace a kernel patch. Helm defaults **`http.listen: ":8080"`** (pod network), so node kernels still need the patch.
+
+**This repo’s layouts:**
+
+- **Minimal Compose** does not publish a host port unless you extend it. Enabling **`PGWD_HTTP_LISTEN`** still opens a listener **inside** the container/network namespace.
+- **Helm** exposes HTTP on **8080** by default for probes and optional scrapes.
+- **Standalone / systemd:** patch the host kernel; keep the unit on **pgwd v1.2.1+**.
+
+Operator tracking: [#6](https://github.com/hrodrig/pgwd-selfhosted/issues/6). Upstream app mitigation: [pgwd #28](https://github.com/hrodrig/pgwd/issues/28).
 
 **[↑ Contents](#table-of-contents)**
 

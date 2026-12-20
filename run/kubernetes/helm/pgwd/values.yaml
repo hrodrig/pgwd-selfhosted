@@ -108,6 +108,8 @@ secrets:
 
 # HTTP server (pgwd 0.6+): /healthz and Prometheus /metrics under base path. When config.enabled=true,
 # set the same listen/paths in config.extra (http: block) — this chart does not inject PGWD_HTTP_* env in that mode.
+# Linux CVE-2026-98432: patch the node kernel. pgwd v1.2.1+ disables MPTCP on this listener;
+# GODEBUG=multipathtcp=0 is not required for those images. ":8080" is not loopback.
 http:
   enabled: true
   listen: ":8080"

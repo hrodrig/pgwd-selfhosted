@@ -10,6 +10,8 @@ Use **`${PGWD_HOST_DATA}/.env`** so secrets and **`PGWD_DB_URL`** stay outside t
 
 This **`docker-compose.yml`** does **not** map host **`ports:`** and does not ship an extra **Service** for pgwd — there is **no** inbound listener to expose in this layout; use **`docker logs`** and optional **Slack/Loki**. For **`docker run`** without Compose, see **[`run/docker/`](../../docker/README.md)**.
 
+If you enable **`PGWD_HTTP_LISTEN`**, the container opens a TCP listener. On Linux, patch the host kernel for **[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432)**; see [Linux kernel and MPTCP](../../../README.md#linux-kernel-and-mptcp-cve-2026-98432).
+
 ### Host prerequisites
 
 Same checks whether you run Compose by hand or via **[`testing/platforms/`](../../../testing/platforms/README.md)** automation:

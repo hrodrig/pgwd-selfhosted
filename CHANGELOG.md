@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **CVE-2026-98432 / MPTCP:** operator notes for Linux kernel patching, Go 1.24+ listen default, and pgwd **v1.2.1+** listener mitigation. See README [Linux kernel and MPTCP](README.md#linux-kernel-and-mptcp-cve-2026-98432) and [#6](https://github.com/hrodrig/pgwd-selfhosted/issues/6). Helm chart **`version:`** **0.1.19** (docs/values comments; **`appVersion`** stays **`v1.2.2`**).
+
 ## [0.1.18] - 2026-11-25
 
 ### Changed

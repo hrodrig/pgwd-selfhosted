@@ -16,6 +16,8 @@ Replace **`PGWD_DB_URL`** with a real URL. Optional: **`PGWD_CLIENT`**, **`PGWD_
 
 Use an image tag that exists on GHCR ([releases](https://github.com/hrodrig/pgwd/releases)); match **`PGWD_VERSION`** in **[`run/common/.env.example`](../common/.env.example)**.
 
+The default **`docker run`** examples above do not publish HTTP. If you add **`-e PGWD_HTTP_LISTEN`** / **`-p`**, patch the Linux host kernel for **[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432)** ([README notes](../../README.md#linux-kernel-and-mptcp-cve-2026-98432)).
+
 **Check:** `docker logs pgwd` (or `docker logs -f pgwd`) — look for lines with **`total=`** / **`active=`** / **`max_connections=`** when the DB is reachable.
 
 **Remove:**

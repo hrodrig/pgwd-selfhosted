@@ -20,6 +20,8 @@ export PGWD_INTERVAL=60
 
 **systemd:** use **`EnvironmentFile=`** pointing to a **root-only** file with secrets; set **`WorkingDirectory=`** or absolute paths for **`PGWD_DB_URL`**, optional config paths, etc., as needed.
 
+**Linux kernel:** if the daemon enables **`http.listen`** / **`PGWD_HTTP_LISTEN`**, patch the host kernel for **[CVE-2026-98432](https://nvd.nist.gov/vuln/detail/CVE-2026-98432)**. **pgwd v1.2.1+** disables MPTCP on that listener; **`GODEBUG=multipathtcp=0`** in the unit is only needed for older binaries. See [Linux kernel and MPTCP](../../../README.md#linux-kernel-and-mptcp-cve-2026-98432).
+
 Docker-based paths: **`run/docker/`**, **`run/docker-compose/`**.
 
 ---
